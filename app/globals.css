@@ -1,26 +1,54 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+  Tailwind v4 is CSS-first: there is no tailwind.config.js in this project
+  (delete it if you still have one from the original plan — v4 doesn't
+  look for it unless explicitly imported, and it's unnecessary here).
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  By default in v4, the `dark:` variant only follows the OS-level
+  prefers-color-scheme media query. Since ThemeToggle.jsx uses next-themes
+  to toggle a literal class="dark" on <html> (a user-controlled toggle,
+  not just "whatever the OS says"), that default doesn't match what this
+  app needs — without the line below, every dark: utility in the app
+  (TimesheetRow, AuthHeader, the auth forms, etc.) would silently stop
+  responding to the toggle and only follow system preference instead.
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  This @custom-variant line is what restores v3's old darkMode: "class"
+  behavior: dark: utilities now activate whenever a `.dark` class is
+  present on <html> or an ancestor. Using :where() rather than :is() is
+  deliberate — :where() has zero added specificity, so dark: utilities
+  stay exactly as specific as their light-mode counterparts and don't
+  cause override-order bugs later.
+*/
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* v4's default border color is currentColor, not gray — this restores
+   the old v3-style default so borders aren't invisible unless every
+   element sets an explicit border color, in both modes. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: theme(--color-neutral-200);
+  }
+  .dark *,
+  .dark ::after,
+  .dark ::before {
+    border-color: theme(--color-neutral-800);
   }
 }
 
+html {
+  color-scheme: light dark;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+}
+
+/* Keep focus rings visible for keyboard users, but not on mouse clicks. */
+:focus:not(:focus-visible) {
+  outline: none;
 }
